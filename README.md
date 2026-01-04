@@ -14,17 +14,17 @@ The Engineering Knowledge Graph ingests configuration files (Docker Compose, Kub
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         Engineering Knowledge Graph                      │
-│                                                                          │
+│                         Engineering Knowledge Graph                     │
+│                                                                         │
 │  ┌───────────┐   ┌───────────┐   ┌───────────┐   ┌───────────┐          │
 │  │Connectors │ → │  Graph    │ → │  Query    │ → │   Chat    │          │
 │  │           │   │  Storage  │   │  Engine   │   │ Interface │          │
 │  └───────────┘   └───────────┘   └───────────┘   └───────────┘          │
-│       │               │               │               │                  │
-│       ▼               ▼               ▼               ▼                  │
-│  Parse raw        Persist         Traverse        Natural language       │
-│  config files     nodes/edges     relationships   queries                │
-│                                                                          │
+│       │               │               │               │                 │
+│       ▼               ▼               ▼               ▼                 │
+│  Parse raw        Persist         Traverse        Natural language      │
+│  config files     nodes/edges     relationships   queries               │
+│                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -63,17 +63,19 @@ The Engineering Knowledge Graph ingests configuration files (Docker Compose, Kub
 
 3. **Start the system:**
    ```bash
-   docker-compose up
+   docker-compose up -d --build
    ```
 
    This will:
    - Start Neo4j database (ports 7474, 7687)
-   - Build and start the application
-   - Ingest configuration files into the graph
-   - Start the web interface on port 5000
+   - Build and start the application container
+   - Run the ingestion step to populate the graph
+   - Start the web interface inside the container
+
+   Note: the Compose file maps the app container port 5000 to host port 5001, so the UI is available on the host at `http://localhost:5001`.
 
 4. **Access the web interface:**
-   Open http://localhost:5000 in your browser
+   Open http://localhost:5001 in your browser
 
 ### Manual Setup (without Docker)
 
@@ -99,7 +101,8 @@ The Engineering Knowledge Graph ingests configuration files (Docker Compose, Kub
 
 4. **Start web server:**
    ```bash
-   python app.py
+   # Optionally set PORT (defaults to 5002 if unset). To match the container mapping use PORT=5000
+   PORT=5000 python app.py
    ```
 
 ### CLI Usage
@@ -304,12 +307,3 @@ engineering-knowledge-graph/
 │   └── index.html
 └── neo4j_data/             # Neo4j database files (gitignored)
 ```
-
-## License
-
-This is a prototype assignment project.
-
-## Contact
-
-For questions or issues, please contact the project maintainer.
-
